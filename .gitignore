@@ -72,3 +72,4 @@ atlassian*
 .htaccess
 auth.json
 /vendor/*
+/magento247.sql
