@@ -71,5 +71,4 @@ atlassian*
 .DS_Store
 .htaccess
 auth.json
-/vendor/*
 /magento247.sql
