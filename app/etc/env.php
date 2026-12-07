@@ -35,8 +35,8 @@ return [
             'default' => [
                 'host' => '127.0.0.1',
                 'dbname' => 'magento247',
-                'username' => 'root',
-                'password' => '',
+                'username' => 'admin',
+                'password' => 'W2609azc',
                 'model' => 'mysql4',
                 'engine' => 'innodb',
                 'initStatements' => 'SET NAMES utf8;',
