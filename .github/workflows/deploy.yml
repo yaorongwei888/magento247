@@ -21,6 +21,6 @@ jobs:
             chown -R www-data:www-data /data/www/magento247
             sudo -u www-data php bin/magento cache:flush
             # 以下命令视改动情况手动启用，注意内存
-             sudo -u www-data php bin/magento setup:upgrade
-             sudo -u www-data php bin/magento setup:di:compile
-             sudo -u www-data php bin/magento setup:static-content:deploy -f en_US
+             #sudo -u www-data php bin/magento setup:upgrade
+             #sudo -u www-data php bin/magento setup:di:compile
+             #sudo -u www-data php bin/magento setup:static-content:deploy -f en_US
