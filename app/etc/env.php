@@ -126,7 +126,7 @@ return [
         'translate' => 1
     ],
     'downloadable_domains' => [
-        'magento247demo.local'
+        'http://8.153.91.225/'
     ],
     'install' => [
         'date' => 'Tue, 13 Oct 2026 09:18:57 +0000'
