@@ -22,4 +22,7 @@
             <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
         </arguments>
     </type>
+    <type name="Magento\Quote\Model\GuestCart\GetGuestCart">
+        <plugin name="persistent_allow_guest_cart_access" type="Magento\Persistent\Model\Plugin\AllowPersistentCustomerGuestCart" />
+    </type>
 </config>

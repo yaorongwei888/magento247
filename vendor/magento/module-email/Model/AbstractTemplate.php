@@ -16,6 +16,8 @@ use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\Store;
 use Magento\MediaStorage\Helper\File\Storage\Database;
 use Magento\Framework\Validation\ValidationException;
+use Magento\Email\Model\Template\Validator as TemplateValidator;
+use Magento\Framework\App\ObjectManager;
 
 /**
  * Template model class.
@@ -170,6 +172,11 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
     private $fileStorageDatabase;
 
     /**
+     * @var TemplateValidator
+     */
+    private $templateValidator;
+
+    /**
      * @param \Magento\Framework\Model\Context $context
      * @param \Magento\Framework\View\DesignInterface $design
      * @param \Magento\Framework\Registry $registry
@@ -184,6 +191,7 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
      * @param \Magento\Framework\UrlInterface $urlModel
      * @param array $data
      * @param Database $fileStorageDatabase
+     * @param TemplateValidator|null $templateValidator
      *
      * @SuppressWarnings(PHPMD.ExcessiveParameterList)
      */
@@ -201,7 +209,8 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
         \Magento\Framework\Filter\FilterManager $filterManager,
         \Magento\Framework\UrlInterface $urlModel,
         array $data = [],
-        Database $fileStorageDatabase = null
+        Database $fileStorageDatabase = null,
+        ?TemplateValidator $templateValidator = null
     ) {
         $this->design = $design;
         $this->area = isset($data['area']) ? $data['area'] : null;
@@ -217,6 +226,8 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
         $this->urlModel = $urlModel;
         $this->fileStorageDatabase = $fileStorageDatabase ?:
             \Magento\Framework\App\ObjectManager::getInstance()->get(Database::class);
+        $this->templateValidator = $templateValidator ?:
+            ObjectManager::getInstance()->get(TemplateValidator::class);
         parent::__construct($context, $registry, null, null, $data);
     }
 
@@ -763,6 +774,32 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
     }
 
     /**
+     * Set template text
+     *
+     * Rejects non-string input
+     *
+     * @param mixed $value
+     * @return $this
+     */
+    public function setTemplateText($value)
+    {
+        return $this->setData('template_text', is_string($value) ? $value : '');
+    }
+
+    /**
+     * Set template styles
+     *
+     * Rejects non-string input
+     *
+     * @param mixed $value
+     * @return $this
+     */
+    public function setTemplateStyles($value)
+    {
+        return $this->setData('template_styles', is_string($value) ? $value : '');
+    }
+
+    /**
      * Validate template code
      *
      * @throws ValidationException
@@ -773,7 +810,7 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
         $templateText = $this->getTemplateText();
         if ($templateText) {
             try {
-                $this->validateTemplateText($templateText);
+                $this->templateValidator->validate($templateText);
             } catch (ValidationException $exception) {
                 throw new ValidationException(
                     __('Content field contains restricted HTML elements. %1', $exception->getMessage()),
@@ -781,27 +818,18 @@ abstract class AbstractTemplate extends AbstractModel implements TemplateTypesIn
                 );
             }
         }
+        $templateStyles = $this->getTemplateStyles();
+        if ($templateStyles) {
+            try {
+                $this->templateValidator->validate($templateStyles);
+            } catch (ValidationException $exception) {
+                throw new ValidationException(
+                    __('Styles field validation failed. %1', $exception->getMessage()),
+                    $exception
+                );
+            }
+        }
         parent::beforeSave();
         return $this;
-    }
-
-    /**
-     * Validate template text
-     *
-     * @param string $content
-     * @throws ValidationException
-     */
-    private function validateTemplateText(string $content): void
-    {
-        $expression = '/\b(?:src|href|action)\s*=\s*([\'"])(?:[^\'"]*?)https?:\/\/[^\/\s]+\/' .
-            '(?:[^\'"]*?)\{\{\s*[^}]+\s*\}\}(?:[^\'"]*?)\1/iu';
-
-        if (preg_match($expression, $content)) {
-            throw new ValidationException(
-                __(
-                    'Template directives are not allowed in external URLs.'
-                )
-            );
-        }
     }
 }
